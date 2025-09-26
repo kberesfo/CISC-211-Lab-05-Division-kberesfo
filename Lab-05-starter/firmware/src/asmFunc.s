@@ -14,7 +14,7 @@
 .type nameStr,%gnu_unique_object
     
 /*** STUDENTS: Change the next line to your name!  **/
-nameStr: .asciz "Inigo Montoya"  
+nameStr: .asciz "Kiernan Beresford"  
 
 .align   /* realign so that next mem allocations are on word boundaries */
  
@@ -76,8 +76,91 @@ asmFunc:
      * Use it to test the C test code */
     
     /*** STUDENTS: Place your code BELOW this line!!! **************/
-
+    /** Step 2-3 **/
+    /*load mem addr for dividend*/
+    LDR r2, =dividend;
+    /*store value of r0 into dividend*/
+    STR r0, [r2];
+    /*load mem addr for divisor*/
+    LDR r2, =divisor;
+    /*store value of r1 into divisor*/
+    STR r1, [r2];
     
+    /** Step 4 **/
+    /* load the value 0 into r3 */
+    LDR r3, =0;
+    /* load mem addr for quotient*/
+    LDR r2, =quotient;
+    /* store the value 0 into quotient*/
+    STR r3, [r2];
+    /* load mem addr for mod */
+    LDR r2, =mod;
+    /* store the value 0 into mod */
+    STR r3, [r2];
+    
+    /** Steps 5-6 **/
+    /* check if r0 == 0 */
+    CMP r0, r3;
+    BEQ problem_branch;
+    /* check if r1 == 0 */
+    CMP r1, r3;
+    BEQ problem_branch;
+    
+    /** Steps 7-8 part 1  **/
+    /* load quotient addr */
+    LDR r4, =quotient;
+    /* load value from quotient it should be 0 */
+    LDR r4, [r4];
+    /* copy the value of r0 into r5 */
+    MOV r5, r0;
+    /* i know i don't need a branch but... */
+    B subtract_loop;
+    
+subtract_loop:
+    /** Steps 7-8 part 2 **/
+    /* check if r1 is equal to the remaining amount (r5) */
+    CMP r5, r1;
+    /* if current mod is less than divisor (r1) */
+    BLO result_branch;
+    /* subtract divisor (r1) from current mod (r5) */
+    SUB r5, r5, r1;
+    /* increment counter by 1 */
+    ADDS r4, r4, 1;
+    /* repeat loop */
+    B subtract_loop;
+    
+result_branch:
+    /** Steps 9-13 **/
+    /* load mem addr for quotient */
+    LDR r2, =quotient;
+    /* store the current counter into quotient */
+    STR r4, [r2];
+    /* load mem addr for mod */
+    LDR r2, =mod;
+    /* store the current remainder into mod */
+    STR r5, [r2];
+    /* load mem addr for we_have_a_problem */
+    LDR r2, =we_have_a_problem;
+    /* load the value 0 into r3 */
+    LDR r3, =0;
+    /* store the value 0 into we_have_a_problem */
+    STR r3, [r2]
+    /* load the addr of quotient into r0 */
+    LDR r0, =quotient
+    /* branch to done */
+    B done
+    
+problem_branch:
+    /* load mem addr for we_have_a_problem */
+    LDR r5, =we_have_a_problem;
+    /* store the value 1 into r6 */
+    LDR r6, =1;
+    /* store 1 into we_have_a_problem */
+    STR r6, [r5];
+    /* load the mem addr of quotient into r0 */
+    LDR r0, =quotient;
+    /* branch to done */
+    B done;
     /*** STUDENTS: Place your code ABOVE this line!!! **************/
 
 done:    
